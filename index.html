@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Conversor de divisas en tiempo real. Convierte entre más de 50 monedas con tasas de cambio actualizadas." />
+  <title>Conversor de Divisas – The Fluid Exchange</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+
+  <!-- ========================
+       CABECERA
+       ======================== -->
+  <header class="app-header" role="banner">
+    <h1 class="app-title">Conversor de Divisas</h1>
+  </header>
+
+  <!-- ========================
+       TARJETA PRINCIPAL
+       ======================== -->
+  <main>
+    <article class="converter-card" role="main" aria-label="Formulario conversor de divisas">
+
+      <!-- Indicador de carga -->
+      <div id="loading-indicator" class="loading-indicator" role="status" aria-live="polite" aria-label="Cargando tasas de cambio">
+        <span class="spinner"></span>
+        <span>Actualizando tasas…</span>
+      </div>
+
+      <!-- Mensaje de estado (error / sin conexión) -->
+      <p id="status-msg" class="status-msg" role="alert" aria-live="assertive"></p>
+
+      <!-- ---- Sección: Cantidad ---- -->
+      <section class="amount-section" aria-labelledby="label-amount">
+        <p id="label-amount" class="section-label">Introducir cantidad</p>
+        <div class="amount-row">
+          <label for="amount-input" class="visually-hidden">Cantidad a convertir</label>
+          <input
+            id="amount-input"
+            class="amount-input"
+            type="number"
+            inputmode="decimal"
+            placeholder="1000.00"
+            value="1000"
+            min="0"
+            step="any"
+            aria-label="Cantidad a convertir"
+          />
+          <span id="currency-badge" class="currency-badge" aria-live="polite">USD</span>
+        </div>
+      </section>
+
+      <!-- ---- Sección: Selectores ---- -->
+      <section class="selectors-section" aria-label="Selección de monedas">
+
+        <!-- Moneda Origen -->
+        <div class="custom-select" id="from-custom-select">
+          <div class="selector-row"
+               id="from-trigger"
+               role="button"
+               tabindex="0"
+               aria-haspopup="listbox"
+               aria-expanded="false"
+               aria-label="Seleccionar moneda de origen">
+            <span id="from-flag" class="selector-flag" aria-hidden="true">🇺🇸</span>
+            <div class="selector-info">
+              <span class="selector-direction">Desde</span>
+              <span id="from-name" class="selector-name">Dólar Estadounidense</span>
+            </div>
+            <span class="selector-chevron" aria-hidden="true">&#8964;</span>
+          </div>
+          <div class="custom-select__dropdown" id="from-dropdown" role="listbox" aria-label="Moneda de origen">
+            <div class="custom-select__search">
+              <input type="text" id="from-filter" class="custom-select__filter"
+                     placeholder="Buscar moneda…" aria-label="Filtrar monedas de origen" autocomplete="off" />
+            </div>
+            <ul class="custom-select__list" id="from-list"></ul>
+          </div>
+        </div>
+
+        <!-- Barra de tasa de cambio -->
+        <div class="rate-bar" role="status" aria-live="polite">
+          <div class="rate-info">
+            <span class="rate-dot" aria-hidden="true"></span>
+            <span id="rate-text">Cargando tasa…</span>
+          </div>
+          <div class="rate-chart" aria-hidden="true">
+            <svg class="sparkline" viewBox="0 0 48 20" preserveAspectRatio="none">
+              <polyline points="0,16 8,12 16,14 24,8 32,10 40,4 48,6" />
+            </svg>
+            <button id="swap-btn" class="swap-btn" title="Intercambiar monedas" aria-label="Intercambiar monedas de origen y destino">
+              &#8645;
+            </button>
+          </div>
+        </div>
+
+        <!-- Moneda Destino -->
+        <div class="custom-select" id="to-custom-select">
+          <div class="selector-row"
+               id="to-trigger"
+               role="button"
+               tabindex="0"
+               aria-haspopup="listbox"
+               aria-expanded="false"
+               aria-label="Seleccionar moneda de destino">
+            <span id="to-flag" class="selector-flag" aria-hidden="true">🇪🇺</span>
+            <div class="selector-info">
+              <span class="selector-direction">Hasta</span>
+              <span id="to-name" class="selector-name">Euro</span>
+            </div>
+            <span class="selector-chevron" aria-hidden="true">&#8964;</span>
+          </div>
+          <div class="custom-select__dropdown" id="to-dropdown" role="listbox" aria-label="Moneda de destino">
+            <div class="custom-select__search">
+              <input type="text" id="to-filter" class="custom-select__filter"
+                     placeholder="Buscar moneda…" aria-label="Filtrar monedas de destino" autocomplete="off" />
+            </div>
+            <ul class="custom-select__list" id="to-list"></ul>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ---- Sección: Resultado ---- -->
+      <section class="result-section" aria-label="Resultado de la conversión" aria-live="polite">
+        <p id="result-amount" class="result-amount">—</p>
+        <p id="result-currency" class="result-currency">EUR</p>
+      </section>
+
+    </article>
+  </main>
+
+  <!-- ========================
+       PIE: HISTORIAL
+       ======================== -->
+  <footer class="app-footer" role="contentinfo">
+    <button
+      id="history-toggle-btn"
+      class="history-toggle-btn"
+      aria-expanded="false"
+      aria-controls="history-panel"
+    >
+      <span>Ver historial</span>
+      <span class="chevron-icon" aria-hidden="true">&#8964;</span>
+    </button>
+
+    <section
+      id="history-panel"
+      class="history-panel"
+      role="region"
+      aria-label="Historial de conversiones"
+      aria-hidden="true"
+    >
+      <div class="history-header">
+        <h2 class="history-title">Últimas conversiones</h2>
+        <button
+          id="history-clear-btn"
+          class="history-clear-btn"
+          aria-label="Borrar historial de conversiones"
+        >
+          Borrar
+        </button>
+      </div>
+      <ul id="history-list" class="history-list" aria-label="Lista del historial">
+        <!-- Renderizado dinámicamente por JS -->
+      </ul>
+    </section>
+  </footer>
+
+  <!-- Estilos de accesibilidad (visually-hidden) -->
+  <style>
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
